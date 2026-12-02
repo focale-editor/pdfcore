@@ -281,7 +281,10 @@ final class PdfSecurityHandler {
     if (bytes.length < 32 || bytes.length % 16 != 0) {
       throw const FormatException('Invalid PDF AES payload length.');
     }
-    final Uint8List clear = AES.noPadding(key).cbc(Uint8List.sublistView(bytes, 0, 16)).decrypt(Uint8List.sublistView(bytes, 16));
+    // CipherLib needs a standalone IV buffer. Supplying the bounded copy also
+    // avoids an open-ended sublist on a read-only view in Dart's web debug runtime.
+    final Uint8List iv = bytes.sublist(0, 16);
+    final Uint8List clear = AES.noPadding(key).cbc(iv).decrypt(Uint8List.sublistView(bytes, 16));
     final int padding = clear.last;
     if (padding < 1 || padding > 16 || clear.skip(clear.length - padding).any((byte) => byte != padding)) {
       throw const FormatException('Invalid PDF AES padding.');

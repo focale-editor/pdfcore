@@ -77,6 +77,8 @@ that applies it. ASCII and ordinary precomposed Unicode passwords interoperate
 with QPDF. Authentication checks do not include credentials in errors.
 
 Indirect strings and streams are decrypted with their object/generation key.
+AES-CBC object decryption copies the 16-byte IV from immutable input and
+reads the ciphertext in place, including in browser debug builds.
 Object-stream members are parsed only after their container is decrypted and are
 not decrypted twice. Cross-reference streams, the encryption dictionary and
 signature contents are exempt. Revision 4+ supports `StrF`, `StmF`, `EFF`,

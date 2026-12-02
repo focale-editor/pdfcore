@@ -26,6 +26,15 @@ PdfSecurityHandler _handler(PdfDictionary dictionary) => PdfSecurityHandler.auth
 
 /// Covers authentication, plaintext ownership and malformed encryption boundaries.
 void main() {
+  test('decrypts AES streams from an immutable input slice without modifying shared storage', () {
+    final Uint8List original = base64Decode(encryptedPdfs['r6-aes']!['data']! as String);
+    final Uint8List storage = Uint8List.fromList([42, ...original, 13]);
+    final Uint8List input = Uint8List.sublistView(storage, 1, storage.length - 1).asUnmodifiableView();
+    final PdfDocument document = const PdfCodec(password: 'lecture').decode(input);
+    check(latin1.decode(document.pageContent(document.pages.first))).equals('q 1 0 0 rg 20 30 40 50 re f Q\n');
+    check(storage).deepEquals([42, ...original, 13]);
+  });
+
   for (final MapEntry<String, Map<String, Object>> fixture in encryptedPdfs.entries) {
     group(fixture.key, () {
       final Uint8List bytes = base64Decode(fixture.value['data']! as String);
