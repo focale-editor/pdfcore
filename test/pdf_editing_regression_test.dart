@@ -15,11 +15,11 @@ void main() {
         edit.movePage(from: 0, to: 99);
       }),
     ).throws<RangeError>();
-    check(identical(editor.document, before)).isTrue();
+    check(identical(editor.document, before)).isTrue;
     check(() => editor.setPageContent(pageIndex: 0, bytes: [256])).throws<FormatException>();
-    check(identical(editor.document, before)).isTrue();
+    check(identical(editor.document, before)).isTrue;
     check(() => editor.setPageAttributes(pageIndex: 0, values: {'Rotate': PdfNumber(value: 45)})).throws<FormatException>();
-    check(identical(editor.document, before)).isTrue();
+    check(identical(editor.document, before)).isTrue;
   });
 
   test('direct page materialization retains edited resources instead of inherited ones', () {

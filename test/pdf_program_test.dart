@@ -74,7 +74,7 @@ void main() {
   test('an unchanged text edit preserves TJ kerning and original glyph codes', () {
     final PdfProgram source = program('BT /F1 12 Tf [(Hello) -50 ( world)] TJ ET');
     final PdfProgram unchanged = source.withText(runIndex: 0, text: 'Hello world');
-    check(identical(unchanged.textRuns.single.operation, source.textRuns.single.operation)).isTrue();
+    check(identical(unchanged.textRuns.single.operation, source.textRuns.single.operation)).isTrue;
     check(unchanged.encode()).deepEquals(source.encode());
   });
 
@@ -122,7 +122,7 @@ endcmap CMapName currentdict /CMap defineresource pop end end
     final PdfFont font = PdfFont(dictionary: PdfDictionary(), mappings: {'01': 'ab', '02': 'a', '03': 'bc', '04': 'a'});
     check(font.encode('abc')).deepEquals([2, 3]);
     check(font.encode('a')).deepEquals([2]);
-    check(font.encode('')).isEmpty();
+    check(font.encode('')).isEmpty;
     check(() => font.decode([255])).throws<PdfUnsupportedException>();
   });
 
@@ -175,7 +175,7 @@ endcmap CMapName currentdict /CMap defineresource pop end end
       },
     );
     final PdfProgram value = PdfProgram.decode(bytes: latin1.encode('/GS gs BT (state) Tj ET'), resources: resources, document: source);
-    check(value.textRuns.single.fontName).isNull();
+    check(value.textRuns.single.fontName).isNull;
     check(value.textRuns.single.text).equals('state');
   });
 }

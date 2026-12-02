@@ -157,7 +157,7 @@ void main() {
         annotations: [PdfAnnotation(dictionary: annotation.dictionary, reference: const PdfReference(objectNumber: 1000))],
       ),
     ).throws<ArgumentError>();
-    check(identical(editor.document, before)).isTrue();
+    check(identical(editor.document, before)).isTrue;
   });
 
   test('annotation removal detaches the list but preserves source object bytes', () {
@@ -165,8 +165,8 @@ void main() {
     editor.setPageAnnotationObjects(pageIndex: 0, annotations: [_note('Text')]);
     final PdfReference reference = editor.pageAnnotationObjects(pageIndex: 0).single.reference!;
     editor.setPageAnnotationObjects(pageIndex: 0, annotations: []);
-    check(editor.pageAnnotationObjects(pageIndex: 0)).isEmpty();
-    check(editor.document.objects.containsKey(reference)).isTrue();
+    check(editor.pageAnnotationObjects(pageIndex: 0)).isEmpty;
+    check(editor.document.objects.containsKey(reference)).isTrue;
   });
 
   test('typed annotation edits retain untouched widgets and reject uncoordinated field changes', () {
@@ -188,7 +188,7 @@ void main() {
       ),
     ).throws<PdfUnsupportedException>();
     check(() => editor.setPageAnnotationObjects(pageIndex: 0, annotations: [annotations.last])).throws<PdfUnsupportedException>();
-    check(identical(editor.document, before)).isTrue();
+    check(identical(editor.document, before)).isTrue;
   });
 
   test('XMP replacement preserves the independent document information dictionary', () {

@@ -25,7 +25,7 @@ void main() {
     check(content(source, 0)).equals('0 0 10 10 re f');
     check(content(restored, 0)).equals('20 20 10 10 re S');
     check((restored.dictionary(restored.trailer['Info']!)['Title']! as PdfString).text).equals('Édition');
-    check(source.trailer['Info']).isNull();
+    check(source.trailer['Info']).isNull;
   });
 
   test('shared content and resource replacements affect only the selected page', () {
@@ -57,7 +57,7 @@ void main() {
     check(content(editor.document, 1)).equals('q Q');
     check((editor.pageResource(pageIndex: 0, category: 'Font', name: 'F1') as PdfDictionary).name('BaseFont')).equals('Courier');
     check((editor.pageResource(pageIndex: 1, category: 'Font', name: 'F1') as PdfDictionary).name('BaseFont')).equals('Helvetica');
-    check(identical(editor.document.objects[resource], resources)).isTrue();
+    check(identical(editor.document.objects[resource], resources)).isTrue;
     reopen(editor.document);
   });
 
@@ -76,11 +76,11 @@ void main() {
     final PdfDocument original = pages(['q Q']);
     final PdfEditor editor = PdfEditor(document: original);
     check(() => editor.insertPage(page: PdfPageSource(width: 10, height: 10, content: []), index: 9)).throws<RangeError>();
-    check(identical(editor.document, original)).isTrue();
+    check(identical(editor.document, original)).isTrue;
     check(() => editor.setPageAttributes(pageIndex: 0, values: {'Parent': const PdfNull()})).throws<ArgumentError>();
-    check(identical(editor.document, original)).isTrue();
+    check(identical(editor.document, original)).isTrue;
     check(() => editor.setPageContent(pageIndex: 5, bytes: [])).throws<RangeError>();
-    check(identical(editor.document, original)).isTrue();
+    check(identical(editor.document, original)).isTrue;
   });
 
   test('insert move duplicate remove retain inherited attributes and identities', () {
@@ -115,7 +115,7 @@ void main() {
     final PdfDocument restored = reopen(editor.document);
     check(restored.pages.length).equals(3);
     check([for (int index = 0; index < 3; index++) content(restored, index)]).deepEquals(['2 w', '3 w', '4 w']);
-    check(restored.pages[2].inherited['Rotate']).isNull();
+    check(restored.pages[2].inherited['Rotate']).isNull;
   });
 
   test('direct pages are materialized without losing new content or resources', () {
@@ -193,7 +193,7 @@ void main() {
     final PdfEditor rejected = PdfEditor(document: pages(['']));
     final PdfDocument before = rejected.document;
     check(() => rejected.importPage(source: source, pageIndex: 0)).throws<PdfUnsupportedException>();
-    check(identical(before, rejected.document)).isTrue();
+    check(identical(before, rejected.document)).isTrue;
   });
 
   test('global form and tagging imports fail explicitly', () {
@@ -201,7 +201,7 @@ void main() {
     final PdfDocument form = base.edited((editor) => editor.setCatalogEntries(values: {'AcroForm': PdfDictionary()}));
     final PdfEditor editor = PdfEditor(document: base);
     check(() => editor.importPage(source: form, pageIndex: 0)).throws<PdfUnsupportedException>();
-    check(identical(editor.document, base)).isTrue();
+    check(identical(editor.document, base)).isTrue;
   });
 
   test('stream replacement clears stale compression and external-file fields', () {
@@ -239,8 +239,8 @@ void main() {
     );
     final PdfImage edited = image.withSamples(samples: [0, 255, 0]);
     check(edited.samples).deepEquals([0, 255, 0]);
-    check(edited.stream.dictionary['SMask']).isNull();
-    check(edited.stream.dictionary['Decode']).isNull();
+    check(edited.stream.dictionary['SMask']).isNull;
+    check(edited.stream.dictionary['Decode']).isNull;
     check(edited.stream.dictionary.integer('Custom')).equals(7);
     check(image.samples).deepEquals([255, 0, 0]);
     check(() => image.withSamples(samples: [1])).throws<FormatException>();
@@ -259,7 +259,7 @@ void main() {
     );
     final PdfForm edited = form.withOperations(operations: PdfContent.decode(latin1.encode('1 1 8 8 re S'))).withResource(category: 'Font', name: 'F1', value: PdfResources.standardFont());
     check(edited.program.paths.single.paintOperator).equals('S');
-    check(identical(edited.stream.dictionary['Group'], group)).isTrue();
+    check(identical(edited.stream.dictionary['Group'], group)).isTrue;
     check(form.program.paths.single.paintOperator).equals('f');
     check(edited.resources['Font']).isNotNull();
   });
@@ -307,9 +307,9 @@ void main() {
     check(reopen(editor.document).pages.single.dictionary.integer('Rotate')).equals(270);
     final PdfDocument before = editor.document;
     check(() => editor.setPageRotation(pageIndex: 0, degrees: 1)).throws<ArgumentError>();
-    check(identical(before, editor.document)).isTrue();
+    check(identical(before, editor.document)).isTrue;
     editor.setPageAnnotations(pageIndex: 0, annotations: []);
-    check(editor.pageAnnotations(pageIndex: 0)).isEmpty();
+    check(editor.pageAnnotations(pageIndex: 0)).isEmpty;
     check(editor.document.dictionary(annotation).integer('Custom')).equals(7);
   });
 
@@ -319,7 +319,7 @@ void main() {
     final PdfEditor editor = PdfEditor(document: base);
     editor.setPageProgram(pageIndex: 0, program: program);
     check(PdfProgram.fromPage(document: reopen(editor.document), pageIndex: 0).textRuns.single.text).equals('text');
-    check(base.pages.single.inherited['Resources']! as PdfDictionary).has((value) => value.values, 'values').isEmpty();
+    check(base.pages.single.inherited['Resources']! as PdfDictionary).has('values', (value) => value.values).isEmpty;
   });
 
   test('editing enforces page and object budgets without publishing partial work', () {
@@ -327,8 +327,8 @@ void main() {
     final PdfDocument limited = PdfDocument(objects: base.objects, trailer: base.trailer, limits: const PdfLimits(maxPages: 1, maxObjects: 8));
     final PdfEditor editor = PdfEditor(document: limited);
     check(() => editor.insertPage(page: PdfPageSource(width: 10, height: 10, content: []))).throws<FormatException>();
-    check(identical(editor.document, limited)).isTrue();
+    check(identical(editor.document, limited)).isTrue;
     check(() => editor.importPages(source: base, pageIndices: [0, 0])).throws<ArgumentError>();
-    check(identical(editor.document, limited)).isTrue();
+    check(identical(editor.document, limited)).isTrue;
   });
 }

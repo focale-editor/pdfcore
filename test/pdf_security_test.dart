@@ -44,7 +44,7 @@ void main() {
           final PdfDocument source = PdfCodec(password: password).decode(bytes);
           check(source.security!.revision).equals(fixture.value['revision']! as int);
           check(source.security!.ownerPassword).equals(role == 'owner');
-          check(source.trailer['Encrypt']).isNull();
+          check(source.trailer['Encrypt']).isNull;
           check(source.pages).length.equals(2);
           check(latin1.decode(source.pageContent(source.pages.first))).equals('q 1 0 0 rg 20 30 40 50 re f Q\n');
           final PdfDictionary info = source.dictionary(source.trailer['Info']!);
@@ -52,7 +52,7 @@ void main() {
           final PdfStream metadata = source.resolve(source.catalog['Metadata']!) as PdfStream;
           check(utf8.decode(source.decodeStream(metadata))).contains('rdf:RDF');
           final PdfDocument reopened = const PdfCodec().decode(const PdfCodec().encode(source));
-          check(reopened.security).isNull();
+          check(reopened.security).isNull;
           check(reopened.pages).length.equals(2);
           check(latin1.decode(reopened.pageContent(reopened.pages.last))).equals('q 1 0 0 rg 20 30 40 50 re f Q\n');
           check((reopened.dictionary(reopened.trailer['Info']!)['Title']! as PdfString).text).equals('Encrypted synthetic document');
@@ -119,8 +119,8 @@ void main() {
       reference,
     ) as PdfStream;
     check(stream.data).deepEquals([1, 2, 3]);
-    check(stream.dictionary['Filter']).isNull();
-    check(stream.dictionary['DecodeParms']).isNull();
+    check(stream.dictionary['Filter']).isNull;
+    check(stream.dictionary['DecodeParms']).isNull;
     check(
       () => handler.decrypt(
         PdfStream(

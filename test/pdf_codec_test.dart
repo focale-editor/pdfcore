@@ -18,8 +18,8 @@ void main() {
     );
     check(() => const PdfCodec().decode(bytes)).throws<FormatException>();
     final PdfDocument document = const PdfCodec(duplicateKeys: {'Group'}).decode(bytes);
-    check((document.dictionary(document.catalog['Group']!)['K'] as PdfBoolean).value).isFalse();
-    check(const PdfCodec().decode(const PdfCodec().encode(document)).pages).isEmpty();
+    check((document.dictionary(document.catalog['Group']!)['K'] as PdfBoolean).value).isFalse;
+    check(const PdfCodec().decode(const PdfCodec().encode(document)).pages).isEmpty;
     final Uint8List other = classicPdf(
       objects: {
         1: '<< /Type /Catalog /Pages 2 0 R /Pages 2 0 R >>',
@@ -57,7 +57,7 @@ void main() {
   test('free entries shadow live objects in older revisions', () {
     final Uint8List bytes = incrementalPdf(original: classicPdf(), replacements: {4: '<< /Length 4 >>\nstream\nq Q\n\nendstream'}, freed: {5});
     final PdfDocument document = const PdfCodec().decode(bytes);
-    check(document.objects.containsKey(const PdfReference(objectNumber: 5))).isFalse();
+    check(document.objects.containsKey(const PdfReference(objectNumber: 5))).isFalse;
   });
 
   test('preserves unknown dictionaries, names, strings and encoded image streams', () {
@@ -155,8 +155,8 @@ void main() {
       },
     );
     final PdfDocument reopened = const PdfCodec().decode(const PdfCodec().encode(changed));
-    check((reopened.objects[const PdfReference(objectNumber: 10)]! as PdfDictionary)['Linearized']).isNull();
-    check(reopened.trailer['Prev']).isNull();
+    check((reopened.objects[const PdfReference(objectNumber: 10)]! as PdfDictionary)['Linearized']).isNull;
+    check(reopened.trailer['Prev']).isNull;
   });
 
   test('rejects unsupported encryption revisions explicitly', () {
@@ -198,7 +198,7 @@ void main() {
   test('supports empty documents and standard codec composition', () {
     final PdfDocument empty = PdfDocument.fromPages(pages: []);
     final Codec<PdfDocument, String> codec = const PdfCodec().fuse(base64);
-    check(codec.decode(codec.encode(empty)).pages).isEmpty();
+    check(codec.decode(codec.encode(empty)).pages).isEmpty;
   });
 
   test('reference traversal detects cycles without stack overflow', () {
@@ -225,9 +225,9 @@ void main() {
   test('undefined references are PDF null and deleted content stays absent', () {
     final PdfDocument document = const PdfCodec().decode(incrementalPdf(original: classicPdf(), freed: {4}));
     check(document.resolve(const PdfReference(objectNumber: 4))).isA<PdfNull>();
-    check(document.pageContent(document.pages.single)).isEmpty();
+    check(document.pageContent(document.pages.single)).isEmpty;
     final PdfDocument reopened = const PdfCodec().decode(const PdfCodec().encode(document));
-    check(reopened.pageContent(reopened.pages.single)).isEmpty();
+    check(reopened.pageContent(reopened.pages.single)).isEmpty;
   });
 
   test('concatenates content bytes without changing split strings', () {

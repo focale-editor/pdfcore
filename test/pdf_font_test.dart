@@ -29,8 +29,8 @@ void main() {
     check(font.decode([65, 233, 39, 96])).equals('Aé’‘');
     check(PdfFont.unicodeForGlyph('Aacute')).equals('Á');
     check(PdfFont.unicodeForGlyph('f_f_i.alt')).equals('ffi');
-    check(PdfFont.unicodeForGlyph('a0')).isNull();
-    check(PdfFont.unicodeForGlyph('UnknownGlyph')).isNull();
+    check(PdfFont.unicodeForGlyph('a0')).isNull;
+    check(PdfFont.unicodeForGlyph('UnknownGlyph')).isNull;
   });
 
   test('WinAnsi preserves accented text punctuation and euro characters', () {
@@ -80,7 +80,7 @@ void main() {
   test('ligature encoding finds a complete segmentation instead of greedy failure', () {
     final PdfFont font = PdfFont(dictionary: PdfDictionary(), mappings: {'01': 'ab', '02': 'a', '03': 'bc'});
     check(font.encode('abc')).deepEquals([2, 3]);
-    check(font.encode('')).isEmpty();
+    check(font.encode('')).isEmpty;
   });
 
   test('Differences remove unsupported glyph names rather than keep a wrong base glyph', () {

@@ -40,8 +40,8 @@ void main() {
         );
         final Uint8List first = codec.encode(source);
         final Uint8List second = codec.encode(source);
-        check(base64Encode(first)).not((value) => value.equals(base64Encode(second)));
-        check(latin1.decode(first)).not((value) => value.contains('q 1 0 0 rg'));
+        check(base64Encode(first)).not(.it()..equals(base64Encode(second)));
+        check(latin1.decode(first)).not(.it()..contains('q 1 0 0 rg'));
         check(latin1.decode(first).contains('Confidential metadata')).equals(!metadata);
         check(() => const PdfCodec(password: 'wrong').decode(first)).throws<PdfPasswordException>();
         if (user.isNotEmpty) {
@@ -55,10 +55,10 @@ void main() {
           check(decoded.security!.permissions & (4 | 8 | 16 | 2048)).equals(0);
           check(decoded.pageContent(decoded.pages.single)).deepEquals(source.pageContent(source.pages.single));
           check((decoded.dictionary(decoded.trailer['Info']!)['Title']! as PdfString).text).equals('Confidential title');
-          check(const PdfCodec().decode(const PdfCodec().encode(decoded)).security).isNull();
+          check(const PdfCodec().decode(const PdfCodec().encode(decoded)).security).isNull;
         }
-        check(source.security).isNull();
-        check(source.trailer['Encrypt']).isNull();
+        check(source.security).isNull;
+        check(source.trailer['Encrypt']).isNull;
       });
     }
   }
@@ -69,7 +69,7 @@ void main() {
       ).encode(_document()),
     ).throws<ArgumentError>();
     check(const PdfPermissions().value).equals(-4);
-    check(const PdfCodec().decode(const PdfCodec().encode(_document())).security).isNull();
+    check(const PdfCodec().decode(const PdfCodec().encode(_document())).security).isNull;
   });
   test('encrypted full rewrites retain the original identifier and renew the revision identifier', () {
     const PdfCodec codec = PdfCodec(
