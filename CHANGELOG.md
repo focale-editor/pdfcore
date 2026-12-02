@@ -1,5 +1,10 @@
 # 📰 PdfCore changelog
 
+## v0.1.2
+Released on December 2, 2026.
+
+* **FIX**: Decrypt AES objects in browser debug builds. ([#1b03006](https://github.com/focale-editor/pdfcore/commit/1b03006))
+
 ## v0.1.1
 Released on November 15, 2026.
 

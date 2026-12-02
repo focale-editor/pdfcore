@@ -1,6 +1,6 @@
 name: pdfcore
 description: Read, edit and write PDF pages, vector paths, text, images, forms and resources in pure Dart.
-version: 0.1.1
+version: 0.1.2
 homepage: https://github.com/focale-editor/pdfcore
 repository: https://github.com/focale-editor/pdfcore
 
