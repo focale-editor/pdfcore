@@ -53,10 +53,14 @@ final class PdfSecurityHandler {
         'EncryptMetadata': PdfBoolean(value: options.encryptMetadata),
         'U': PdfString(bytes: user),
         'O': PdfString(bytes: owner),
-        'UE': PdfString(bytes: AES.noPadding(userKey).cbc(Uint8List(16)).encrypt(key)),
-        'OE': PdfString(bytes: AES.noPadding(ownerKey).cbc(Uint8List(16)).encrypt(key)),
+        'UE': PdfString(
+          bytes: AES(userKey).cbc(padding: Padding.none).encrypt(key, iv: Uint8List(16)),
+        ),
+        'OE': PdfString(
+          bytes: AES(ownerKey).cbc(padding: Padding.none).encrypt(key, iv: Uint8List(16)),
+        ),
         'Perms': PdfString(
-          bytes: AES.noPadding(key).ecb().encrypt([
+          bytes: AES(key).ecb(padding: Padding.none).encrypt([
             for (int shift = 0; shift < 32; shift += 8) (permissions >> shift) & 255,
             255,
             255,
@@ -114,7 +118,7 @@ final class PdfSecurityHandler {
   /// Prefixes a fresh IV and uses standard PKCS#7 padding for each payload.
   Uint8List _encryptBytes(Uint8List bytes) {
     final Uint8List iv = randomBytes(16);
-    return Uint8List.fromList([...iv, ...AES.pkcs7(_key).cbc(iv).encrypt(bytes)]);
+    return Uint8List.fromList([...iv, ...AES(_key).cbc(padding: Padding.pkcs7).encrypt(bytes, iv: iv)]);
   }
 
   /// Authenticates either password, including the empty opening password.
@@ -284,7 +288,7 @@ final class PdfSecurityHandler {
     // CipherLib needs a standalone IV buffer. Supplying the bounded copy also
     // avoids an open-ended sublist on a read-only view in Dart's web debug runtime.
     final Uint8List iv = bytes.sublist(0, 16);
-    final Uint8List clear = AES.noPadding(key).cbc(iv).decrypt(Uint8List.sublistView(bytes, 16));
+    final Uint8List clear = AES(key).cbc(padding: Padding.none).decrypt(Uint8List.sublistView(bytes, 16), iv: iv);
     final int padding = clear.last;
     if (padding < 1 || padding > 16 || clear.skip(clear.length - padding).any((byte) => byte != padding)) {
       throw const FormatException('Invalid PDF AES padding.');
@@ -439,8 +443,8 @@ Uint8List _legacyPassword(String password) {
     throw const PdfPasswordException();
   }
   final Uint8List wrappingKey = _modernHash(encoded, (isOwner ? owner : user).sublist(40, 48), isOwner ? user : const [], revision);
-  final Uint8List key = AES.noPadding(wrappingKey).cbc(Uint8List(16)).decrypt(isOwner ? ownerKey : userKey);
-  final Uint8List clear = AES.noPadding(key).ecb().decrypt(permissionBlock);
+  final Uint8List key = AES(wrappingKey).cbc(padding: Padding.none).decrypt(isOwner ? ownerKey : userKey, iv: Uint8List(16));
+  final Uint8List clear = AES(key).ecb(padding: Padding.none).decrypt(permissionBlock);
   if (!_equal(clear.sublist(0, 12), [for (int shift = 0; shift < 32; shift += 8) (permissions >> shift) & 255, 255, 255, 255, 255, if (encryptMetadata) 84 else 70, 97, 100, 98])) {
     throw const FormatException('PDF encrypted permissions do not match.');
   }
@@ -464,7 +468,7 @@ Uint8List _modernHash(List<int> password, List<int> salt, List<int> user, int re
     for (int offset = 0; offset < repeated.length; offset += block.length) {
       repeated.setRange(offset, offset + block.length, block);
     }
-    final Uint8List encrypted = AES.noPadding(digest.sublist(0, 16)).cbc(digest.sublist(16, 32)).encrypt(repeated);
+    final Uint8List encrypted = AES(digest.sublist(0, 16)).cbc(padding: Padding.none).encrypt(repeated, iv: digest.sublist(16, 32));
     final int selector = encrypted.take(16).fold(0, (sum, byte) => sum + byte) % 3;
     digest = switch (selector) {
       0 => sha256.convert(encrypted).bytes,
