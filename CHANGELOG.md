@@ -1,5 +1,10 @@
 # 📰 PdfCore changelog
 
+## v0.1.3
+Released on December 25, 2026.
+
+* **PERF**: Update CipherLib to 0.11 for faster AES encryption in compiled applications. ([#79e41f6](https://github.com/focale-editor/pdfcore/commit/79e41f6))
+
 ## v0.1.2
 Released on December 2, 2026.
 
