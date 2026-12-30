@@ -100,6 +100,7 @@ document. Encoding writes a full revision rather than an incremental update.
 | Read or replace vector geometry | `program.paths`, `program.withPath(...)` |
 | Edit transforms, paint, clipping or extensions | `program.operations`, `program.replace(...)` |
 | Edit images and reusable artwork | `PdfImage`, `PdfForm` |
+| Embed straight RGBA pixels with automatic transparency | `editor.addRgbaImage(...)` |
 | Replace packed pixels while retaining masks and color attributes | `image.withSampleData(...)` |
 | Replace compressed image bytes and matching attributes | `image.withEncodedData(...)` |
 | Commit form instructions and resources together | `form.withProgram(...)` |

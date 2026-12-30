@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:pdfcore/src/codec/pdf_content.dart';
 import 'package:pdfcore/src/codec/pdf_filters.dart';
@@ -193,6 +194,55 @@ final class PdfEditor {
     final _PdfGraph edit = _PdfGraph(document: _document);
     edit.page(pageIndex, (page) => page.copyWith(values: values, remove: remove));
     _document = edit.build();
+  }
+
+  /// Adds a reusable image XObject from tightly packed, straight RGBA8 pixels.
+  ///
+  /// Rows run from top to bottom. Bind the returned reference in a page or
+  /// form's XObject resources. Non-opaque images get a separate grayscale
+  /// soft mask, which requires PDF 1.4 or newer. Both streams use the
+  /// document's decoded stream limit.
+  PdfReference addRgbaImage({
+    required int width,
+    required int height,
+    required Uint8List rgba,
+    bool interpolate = false,
+    bool compress = true,
+  }) {
+    final PdfLimits limits = _document.limits;
+    if (width <= 0 || height <= 0 || width > limits.maxStreamBytes ~/ 3 ~/ height || rgba.length != width * height * 4) {
+      throw const FormatException('Image dimensions do not match bounded RGBA samples.');
+    }
+    final int pixels = width * height;
+    final Uint8List rgb = Uint8List(pixels * 3);
+    Uint8List? alpha;
+    for (int i = 0; i < pixels; i++) {
+      rgb[i * 3] = rgba[i * 4];
+      rgb[i * 3 + 1] = rgba[i * 4 + 1];
+      rgb[i * 3 + 2] = rgba[i * 4 + 2];
+      final int opacity = rgba[i * 4 + 3];
+      if (alpha == null && opacity != 255) {
+        alpha = Uint8List(pixels)..fillRange(0, i, 255);
+      }
+      alpha?[i] = opacity;
+    }
+
+    final _PdfGraph edit = _PdfGraph(document: _document);
+    final PdfReference? mask = alpha == null ? null : edit.add(PdfResources.image(width: width, height: height, samples: alpha, colorSpace: 'DeviceGray', compress: compress, limits: limits));
+    final PdfReference image = edit.add(
+      PdfResources.image(
+        width: width,
+        height: height,
+        samples: rgb,
+        softMask: mask,
+        interpolate: interpolate,
+        compress: compress,
+        limits: limits,
+      ),
+    );
+    final PdfDocument updated = edit.build();
+    _document = mask != null && const {'1.0', '1.1', '1.2', '1.3'}.contains(updated.version) ? updated.copyWith(version: '1.4') : updated;
+    return image;
   }
 
   /// Sets a resource on this page only, allocating streams indirectly.

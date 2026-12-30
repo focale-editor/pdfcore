@@ -42,9 +42,18 @@ abstract final class PdfResources {
 
   /// Creates an 8-bit Gray, RGB or CMYK image from row-major decoded samples.
   ///
-  /// Add SMask, Mask, Decode, ICC or rendering attributes through the returned
-  /// dictionary when required. Encoded JPEG/JPX images can use PdfStream directly.
-  static PdfStream image({required int width, required int height, required List<int> samples, String colorSpace = 'DeviceRGB', bool compress = true, PdfLimits limits = const PdfLimits()}) {
+  /// [softMask] must reference a grayscale image in the same document.
+  /// Encoded JPEG/JPX images can use PdfStream directly.
+  static PdfStream image({
+    required int width,
+    required int height,
+    required List<int> samples,
+    String colorSpace = 'DeviceRGB',
+    PdfReference? softMask,
+    bool? interpolate,
+    bool compress = true,
+    PdfLimits limits = const PdfLimits(),
+  }) {
     final int components = switch (colorSpace) {
       'DeviceGray' => 1,
       'DeviceRGB' => 3,
@@ -71,6 +80,8 @@ abstract final class PdfResources {
           'Height': PdfNumber(value: height),
           'ColorSpace': PdfName(value: colorSpace),
           'BitsPerComponent': PdfNumber(value: 8),
+          'SMask': ?softMask,
+          if (interpolate != null) 'Interpolate': PdfBoolean(value: interpolate),
         },
       ),
     );

@@ -305,6 +305,17 @@ Font outline conversion and rendering remain host responsibilities.
 
 ### Images, reusable forms and other features
 
+`PdfEditor.addRgbaImage` accepts top-to-bottom, tightly packed 8-bit RGBA rows
+with straight (unassociated) color samples. Bind the returned reference as an
+XObject in any page or form in the same document. The image uses DeviceRGB.
+If any pixel is translucent or transparent, an indirect DeviceGray soft mask
+stores its exact alpha samples. The edit commits both objects together and
+raises older PDF versions to 1.4 when it adds a soft mask.
+The decoded RGB and mask streams must each fit `maxStreamBytes`. The caller
+chooses the placement, interpolation and whether to use Flate compression.
+For already separated samples, `PdfResources.image` accepts a `softMask`
+reference and an optional `interpolate` flag.
+
 `PdfImage` exposes the original stream and decoded sample bytes for supported
 filters. Samples are not color-converted; Decode arrays and ICC transforms are
 not applied. JPEG, JPEG2000, JBIG2 and CCITT payloads stay accessible as encoded

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:checks/checks.dart';
 import 'package:pdfcore/pdfcore.dart';
@@ -6,6 +7,57 @@ import 'package:test/test.dart';
 
 /// Checks typed resource replacement and annotation reference ownership.
 void main() {
+  test('RGBA preserves straight samples and stores one soft mask when necessary', () {
+    final PdfEditor editor = PdfEditor(
+      document: PdfDocument.fromPages(pages: []).copyWith(version: '1.3'),
+    );
+    final Uint8List rgba = Uint8List.fromList([1, 2, 3, 255, 240, 56, 20, 128, 12, 34, 56, 0, 7, 8, 9, 255]);
+    final PdfReference reference = editor.addRgbaImage(width: 2, height: 2, rgba: rgba, interpolate: true);
+    rgba.fillRange(0, rgba.length, 0);
+
+    const PdfCodec codec = PdfCodec();
+    final PdfDocument saved = codec.decode(codec.encode(editor.document));
+    check(saved.version).equals('1.4');
+    final PdfStream image = saved.resolve(reference) as PdfStream;
+    check(image.dictionary.name('ColorSpace')).equals('DeviceRGB');
+    check((image.dictionary['Interpolate'] as PdfBoolean).value).isTrue;
+    check(saved.decodeStream(image)).deepEquals([1, 2, 3, 240, 56, 20, 12, 34, 56, 7, 8, 9]);
+    final PdfStream mask = saved.resolve(image.dictionary['SMask']! as PdfReference) as PdfStream;
+    check(mask.dictionary.name('ColorSpace')).equals('DeviceGray');
+    check(mask.dictionary.name('Filter')).equals('FlateDecode');
+    check(mask.dictionary.integer('Width')).equals(2);
+    check(mask.dictionary.integer('Height')).equals(2);
+    check(saved.decodeStream(mask)).deepEquals([255, 128, 0, 255]);
+  });
+
+  test('opaque RGBA adds only one image and supports uncompressed samples', () {
+    final PdfEditor editor = PdfEditor(
+      document: PdfDocument.fromPages(pages: []).copyWith(version: '1.3'),
+    );
+    final int count = editor.document.objects.length;
+    final PdfReference reference = editor.addRgbaImage(width: 1, height: 1, rgba: Uint8List.fromList([5, 6, 7, 255]), compress: false);
+    final PdfStream image = editor.document.resolve(reference) as PdfStream;
+    check(editor.document.version).equals('1.3');
+    check(editor.document.objects.length).equals(count + 1);
+    check(image.dictionary['SMask']).isNull;
+    check(image.dictionary['Filter']).isNull;
+    check(image.data).deepEquals([5, 6, 7]);
+  });
+
+  test('RGBA rejects invalid dimensions, excessive streams and partial allocation atomically', () {
+    final PdfDocument empty = PdfDocument.fromPages(pages: []);
+    final PdfDocument original = PdfDocument(objects: empty.objects, trailer: empty.trailer, limits: const PdfLimits(maxStreamBytes: 3, maxObjects: 4));
+    final PdfEditor editor = PdfEditor(document: original);
+    check(() => editor.addRgbaImage(width: 0, height: 1, rgba: Uint8List(0))).throws<FormatException>();
+    check(() => editor.addRgbaImage(width: 1, height: 1, rgba: Uint8List(3))).throws<FormatException>();
+    check(() => editor.addRgbaImage(width: 2, height: 1, rgba: Uint8List(8))).throws<FormatException>();
+    // Only one new object fits. A failed two-object edit must leave no mask.
+    check(() => editor.addRgbaImage(width: 1, height: 1, rgba: Uint8List(4))).throws<FormatException>();
+    check(editor.document).identicalTo(original);
+    editor.addRgbaImage(width: 1, height: 1, rgba: Uint8List.fromList([1, 2, 3, 255]));
+    check(editor.document.objects.length).equals(3);
+  });
+
   test('image samples retain mask and color attributes and reject wrong dimensions', () {
     final PdfDocument document = PdfDocument.fromPages(pages: []);
     final PdfStream source = PdfResources.image(width: 2, height: 1, samples: [1, 2, 3, 4, 5, 6]);
