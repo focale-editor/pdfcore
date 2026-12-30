@@ -1,5 +1,10 @@
 # 📰 PdfCore changelog
 
+## v0.1.4
+Released on December 30, 2026.
+
+* **FEAT**: Embed RGBA images with automatic transparency masks. ([#1fa0a25](https://github.com/focale-editor/pdfcore/commit/1fa0a25))
+
 ## v0.1.3
 Released on December 25, 2026.
 
